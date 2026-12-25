@@ -1,0 +1,30 @@
+name: CI
+
+# Required status check, by its job name: "CI". Keep the name.
+#
+# This repository holds built catalog artifacts only (index.json plus the
+# .cjs scripts, built in obsidian-markdown-mason/catalog). There is nothing
+# to compile, so the job verifies the artifacts: index.json is valid, every
+# checksum matches its file, every script loads with the expected envelope,
+# and no script is left out of the index. Plain Node from the runner, no
+# dependencies installed.
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify the catalog
+        run: node .github/scripts/verify-catalog.mjs
